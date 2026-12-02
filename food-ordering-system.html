@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Canteen | Order Food</title>
+<style>
+:root{--tomato:#E8452C;--sun:#FFB400;--leaf:#2FA35A;--navy:#1B2559;--sky:#2E86DE;--ink:#222;--bg:#FFF8EE}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:90px}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif;margin:0;line-height:1.15}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:10px}
+.brand{font:700 1.3rem "Trebuchet MS",sans-serif}
+.brand span{color:var(--sun)}
+.top div{display:flex;gap:8px}
+.pill{border:0;border-radius:24px;padding:8px 16px;font-weight:700;background:var(--sun);color:var(--navy)}
+.pill.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+.pill b{background:var(--tomato);color:#fff;border-radius:12px;padding:0 8px;margin-left:4px}
+.hero{background:linear-gradient(120deg,var(--tomato),#FF7A45 60%,var(--sun));color:#fff;padding:34px 18px 26px}
+.hero h1{font-size:clamp(1.9rem,6vw,3rem);max-width:16ch}
+.hero p{margin:8px 0 18px;font-size:1.05rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:2px solid #fff;background:transparent;color:#fff;border-radius:24px;padding:6px 18px;font-weight:700}
+.chips button[aria-pressed=true]{background:#fff;color:var(--tomato)}
+main{max-width:1100px;margin:0 auto;padding:22px 18px}
+#grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.item{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px rgba(27,37,89,.1);display:flex;flex-direction:column}
+.pic{height:110px;display:grid;place-items:center;font-size:58px;position:relative}
+.dot{position:absolute;top:10px;left:10px;width:18px;height:18px;border:2px solid var(--c);border-radius:3px;background:#fff;display:grid;place-items:center}
+.dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.info{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.info h3{font-size:1.05rem}
+.price{font-weight:700;font-size:1.1rem;color:var(--navy)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.add{border:2px solid var(--leaf);background:#fff;color:var(--leaf);border-radius:20px;padding:5px 20px;font-weight:700}
+.add:hover{background:var(--leaf);color:#fff}
+.step{display:inline-flex;align-items:center;gap:8px;background:var(--leaf);color:#fff;border-radius:20px;padding:2px 4px}
+.step button{border:0;background:none;color:#fff;font-weight:700;font-size:1.2rem;width:28px;height:28px}
+.step output{min-width:18px;text-align:center;font-weight:700}
+.empty{color:#777;padding:10px 0}
+/* cart */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#fff;z-index:9;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.25)}
+#drawer[hidden],#scrim[hidden]{display:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--tomato);color:#fff}
+.x{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:34px;height:34px;font-size:1.1rem}
+.db{flex:1;overflow:auto;padding:14px 18px}
+.line{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee}
+.line span:first-child{flex:1}
+.step.sm{background:#eef7f1;color:var(--leaf)}
+.step.sm button{color:var(--leaf)}
+.sum p{display:flex;justify-content:space-between;margin:4px 0}
+.sum .gt{font-size:1.25rem;font-weight:700;color:var(--tomato);border-top:2px dashed #bbb;padding-top:8px;margin-top:8px}
+.df{padding:14px 18px;border-top:1px solid #eee}
+.go{width:100%;border:0;background:var(--leaf);color:#fff;font-weight:700;padding:12px;border-radius:12px;font-size:1.05rem}
+.err,.ok{min-height:1.4em;margin:6px 0 0;font-size:.92rem}
+.err{color:var(--tomato);font-weight:600}.ok{color:var(--leaf);font-weight:600}
+.hist{margin-top:16px}
+.hist h3{font-size:1rem;margin-bottom:6px;color:var(--navy)}
+.hist div{background:#FFF7DB;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:.9rem}
+#view{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;border:0;background:var(--navy);color:#fff;font-weight:700;padding:14px 26px;border-radius:32px;box-shadow:0 8px 20px rgba(0,0,0,.3);white-space:nowrap}
+#view[hidden]{display:none}
+/* dialogs */
+dialog{border:0;border-radius:18px;padding:0;width:min(460px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dd{padding:22px}
+.dd h2{color:var(--navy);margin-bottom:10px}
+.done{text-align:center}
+.done .big{font-size:54px}
+.inl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.inl input,.inl select{flex:1;min-width:100px;padding:9px 10px;border:2px solid #cdd3e6;border-radius:8px}
+.btn{border:0;background:var(--navy);color:#fff;font-weight:700;padding:9px 18px;border-radius:10px}
+.rm{border:0;background:var(--tomato);color:#fff;border-radius:16px;padding:3px 12px;font-size:.88rem}
+.alist{max-height:230px;overflow:auto;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">🍴 Campus <span>Canteen</span></div>
+  <div>
+    <button class="pill ghost" id="adminBtn">Admin</button>
+    <button class="pill" id="cartBtn">🛒 Cart <b id="cnt">0</b></button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>What would you like to eat?</h1>
+  <p>Pick your food and get your bill instantly.</p>
+  <div class="chips" id="chips">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="veg" aria-pressed="false">Veg</button>
+    <button data-f="non" aria-pressed="false">Non-Veg</button>
+  </div>
+</section>
+
+<main><div id="grid"></div></main>
+
+<button id="view" hidden></button>
+<div id="scrim" hidden></div>
+
+<aside id="drawer" hidden aria-label="Your order">
+  <div class="dh"><h2>Your order</h2><button class="x" id="closeCart" aria-label="Close cart">✕</button></div>
+  <div class="db">
+    <div id="lines"></div>
+    <div class="hist" id="hist" hidden><h3>Placed orders</h3><div id="histList"></div></div>
+  </div>
+  <div class="df">
+    <div class="sum" id="sum"></div>
+    <button class="go" id="place">Place order</button>
+    <p class="err" id="msg" role="status"></p>
+  </div>
+</aside>
+
+<dialog id="done"><div class="dd done"><div class="big">🎉</div><h2>Order placed!</h2><div id="doneBody"></div><button class="btn" style="margin-top:14px" onclick="this.closest('dialog').close()">Order more</button></div></dialog>
+
+<dialog id="adm"><div class="dd">
+  <h2>Admin: manage menu</h2>
+  <div class="inl">
+    <input id="an" maxlength="28" placeholder="Item name" aria-label="Item name">
+    <input id="ap" inputmode="decimal" placeholder="Price" aria-label="Price">
+    <select id="at" aria-label="Type"><option value="veg">Veg</option><option value="non">Non-Veg</option></select>
+    <button class="btn" id="addBtn">Add item</button>
+  </div>
+  <p class="err" id="amsg" role="status"></p>
+  <div class="alist" id="alist"></div>
+  <button class="btn" style="margin-top:12px;background:#777" onclick="this.closest('dialog').close()">Close</button>
+</div></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+n.toFixed(2);
+const PAL=["#FFB400","#FF7A45","#2FA35A","#2E86DE","#8E44AD","#E8452C"];
+let nid=1,ono=1,filter="all",cart={},orders=[];
+const mk=(name,price,type,emoji)=>({id:nid++,name,price,type,emoji});
+let menu=[
+ mk("Veg Burger",60,"veg","🍔"),mk("Paneer Roll",80,"veg","🌯"),mk("Masala Dosa",70,"veg","🥞"),
+ mk("Veg Fried Rice",90,"veg","🍚"),mk("Veg Pizza",120,"veg","🍕"),mk("French Fries",50,"veg","🍟"),
+ mk("Cold Coffee",50,"veg","🧋"),mk("Chicken Burger",100,"non","🍔"),mk("Egg Roll",60,"non","🥚"),
+ mk("Fried Chicken",150,"non","🍗"),mk("Chicken Noodles",110,"non","🍜"),mk("Chicken Biryani",140,"non","🍛")
+];
+const find=id=>menu.find(m=>m.id===id);
+const totals=()=>{let n=0,s=0;menu.forEach(m=>{const q=cart[m.id]||0;n+=q;s+=q*m.price});return{n,s,g:s*.05,t:s*1.05}};
+
+function render(){
+  const list=menu.filter(m=>filter==="all"||m.type===filter);
+  $("#grid").innerHTML=list.length?list.map(m=>{
+    const c=m.type==="veg"?"#2FA35A":"#E8452C",col=PAL[m.id%6],q=cart[m.id]||0;
+    return `<article class="item"><div class="pic" style="background:linear-gradient(135deg,${col}55,${col}22)"><span class="dot" style="--c:${c}" title="${m.type==="veg"?"Veg":"Non-Veg"}"></span>${m.emoji}</div><div class="info"><h3>${esc(m.name)}</h3><div class="bar"><span class="price">${inr(m.price)}</span>${q?`<span class="step"><button onclick="chg(${m.id},-1)" aria-label="Remove one ${esc(m.name)}">−</button><output>${q}</output><button onclick="chg(${m.id},1)" aria-label="Add one ${esc(m.name)}">+</button></span>`:`<button class="add" onclick="chg(${m.id},1)">Add</button>`}</div></div></article>`}).join(""):`<p class="empty">No items here yet.</p>`;
+  const T=totals();
+  $("#cnt").textContent=T.n;
+  const v=$("#view");v.hidden=!T.n||!$("#drawer").hidden;v.textContent=`View order (${T.n} ${T.n===1?"item":"items"}) ${inr(T.t)}`;
+  $("#lines").innerHTML=T.n?menu.filter(m=>cart[m.id]).map(m=>`<div class="line"><span>${esc(m.name)}<br><small>${inr(m.price)} each</small></span><span class="step sm"><button onclick="chg(${m.id},-1)" aria-label="Remove one">−</button><output>${cart[m.id]}</output><button onclick="chg(${m.id},1)" aria-label="Add one">+</button></span><b>${inr(cart[m.id]*m.price)}</b></div>`).join(""):`<p class="empty">Your cart is empty. Add something tasty from the menu.</p>`;
+  $("#sum").innerHTML=T.n?`<p><span>Subtotal</span><span>${inr(T.s)}</span></p><p><span>GST (5%)</span><span>${inr(T.g)}</span></p><p class="gt"><span>Total</span><span>${inr(T.t)}</span></p>`:"";
+  $("#hist").hidden=!orders.length;
+  $("#histList").innerHTML=orders.slice().reverse().map(o=>`<div><b>Order #${o.no}</b> &nbsp; ${inr(o.total)}<br>${esc(o.text)}</div>`).join("");
+  $("#alist").innerHTML=menu.length?menu.map(m=>`<div class="line"><span>${m.emoji} ${esc(m.name)} <small>(${m.type==="veg"?"Veg":"Non-Veg"})</small></span><b>${inr(m.price)}</b><button class="rm" onclick="rem(${m.id})">Remove</button></div>`).join(""):`<p class="empty">Menu is empty. Add an item above.</p>`;
+}
+function chg(id,d){const q=(cart[id]||0)+d;if(q<=0)delete cart[id];else cart[id]=q;$("#msg").textContent="";render()}
+function openCart(o){$("#drawer").hidden=!o;$("#scrim").hidden=!o;render()}
+function place(){
+  const T=totals(),m=$("#msg");
+  if(!T.n){m.textContent="Your cart is empty. Add at least one item before placing the order.";return}
+  const text=menu.filter(x=>cart[x.id]).map(x=>x.name+" x"+cart[x.id]).join(", ");
+  const o={no:ono++,text,total:T.t};orders.push(o);cart={};
+  $("#doneBody").innerHTML=`<p><b>Order #${o.no}</b></p><p>${esc(text)}</p><p style="font-size:1.3rem;font-weight:700;color:var(--tomato)">Total paid: ${inr(o.total)}</p>`;
+  openCart(false);$("#done").showModal();
+}
+function addItem(){
+  const n=$("#an").value.trim(),p=$("#ap").value.trim(),t=$("#at").value,m=$("#amsg");
+  try{
+    if(!n)throw new Error("Item name cannot be empty.");
+    if(!/^\d+(\.\d+)?$/.test(p)||+p<=0)throw new Error("Price must be a number greater than 0.");
+    menu.push(mk(n,+p,t,t==="veg"?"🥗":"🍖"));
+    $("#an").value=$("#ap").value="";m.className="ok";m.textContent=n+" added to the menu.";render();
+  }catch(e){m.className="err";m.textContent=e.message}
+}
+function rem(id){const m=find(id);menu=menu.filter(x=>x.id!==id);delete cart[id];$("#amsg").className="ok";$("#amsg").textContent=m.name+" removed from the menu.";render()}
+
+$("#cartBtn").onclick=()=>openCart(true);$("#view").onclick=()=>openCart(true);
+$("#closeCart").onclick=$("#scrim").onclick=()=>openCart(false);
+$("#place").onclick=place;$("#addBtn").onclick=addItem;
+$("#adminBtn").onclick=()=>{$("#amsg").textContent="";$("#adm").showModal()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#drawer").hidden)openCart(false)});
+$("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;document.querySelectorAll("#chips button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+render();
+</script>
+</body>
+</html>
